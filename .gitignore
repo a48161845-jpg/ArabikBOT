@@ -1,0 +1,12 @@
+config.json
+.env
+*.session
+*.session-journal
+outreach.db
+outreach.db-wal
+outreach.db-shm
+logs/
+sessions/
+__pycache__/
+*.pyc
+.venv/
