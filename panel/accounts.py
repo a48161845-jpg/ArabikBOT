@@ -148,6 +148,18 @@ def register(router: Router, ctx) -> None:
     @router.callback_query(F.data.startswith("acc:") & ~F.data.startswith("acc:qr"))
     async def account_action(cb: CallbackQuery, state: FSMContext):
         parts = cb.data.split(":")
+
+        # Кнопка слота и «Отмена» шлют просто acc:<номер> — открываем карточку.
+        if len(parts) == 2 and parts[1].isdigit():
+            opened = int(parts[1])
+            if not ctx.db.account(opened):
+                await cb.answer("Нет такого слота", show_alert=True)
+                return
+            text, markup = account_view(ctx, opened)
+            await show(cb, text, markup)
+            await cb.answer()
+            return
+
         action = parts[1]
         slot = int(parts[2]) if len(parts) > 2 and parts[2].isdigit() else 0
 
