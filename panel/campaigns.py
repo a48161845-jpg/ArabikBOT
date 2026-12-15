@@ -117,6 +117,16 @@ def register(router: Router, ctx) -> None:
         action = parts[1]
         slug = parts[2] if len(parts) > 2 else ""
 
+        # Кнопка кампании и «Назад» из текстов шлют просто camp:<slug> — открываем карточку.
+        if len(parts) == 2:
+            if not ctx.db.campaign(action):
+                await cb.answer("Кампания не найдена", show_alert=True)
+                return
+            text, markup = campaign_view(ctx, action)
+            await show(cb, text, markup)
+            await cb.answer()
+            return
+
         camp = ctx.db.campaign(slug)
         if not camp:
             await cb.answer("Кампания не найдена", show_alert=True)

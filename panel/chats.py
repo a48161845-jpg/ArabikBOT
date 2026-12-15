@@ -110,6 +110,18 @@ def register(router: Router, ctx) -> None:
         action = parts[1]
         if action == "add":
             return
+
+        # Кнопка чата шлёт просто chat:<id> — открываем карточку.
+        if action.isdigit():
+            chat_id = int(action)
+            if not any(c["id"] == chat_id for c in ctx.db.chats()):
+                await cb.answer("Чат не найден", show_alert=True)
+                return
+            text, markup = chat_view(ctx, chat_id)
+            await show(cb, text, markup)
+            await cb.answer()
+            return
+
         chat_id = int(parts[2]) if len(parts) > 2 and parts[2].isdigit() else 0
         chat = next((c for c in ctx.db.chats() if c["id"] == chat_id), None)
         if not chat:
