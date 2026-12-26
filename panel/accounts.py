@@ -190,14 +190,7 @@ def register(router: Router, ctx) -> None:
 
         elif action == "spam" and slot:
             await cb.answer("Проверяю…")
-            try:
-                status, raw = await check_spam(ctx, slot)
-            except MissingCredentials as exc:
-                await cb.message.answer(esc(str(exc)))
-                return
-            except Exception as exc:
-                await cb.message.answer(f"SpamBot не ответил: {esc(str(exc)[:200])}")
-                return
+            status, raw = await check_spam(ctx, slot)
             text, markup = account_view(ctx, slot)
             label = {"free": "свободен", "limited": "ограничен", "unknown": "непонятно", "off": "нет связи"}
             await show(cb, text + f"\n\nSpamBot: <b>{label.get(status, status)}</b>", markup)
